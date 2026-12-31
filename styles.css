@@ -1,0 +1,15 @@
+.fs-panel .fs-new { width: 100%; margin-bottom: 8px; }
+.fs-panel .fs-head { display: flex; align-items: center; }
+.fs-panel button.fs-row,
+.fs-panel button.fs-icon {
+  background: transparent; box-shadow: none; color: var(--text-normal);
+}
+.fs-panel button.fs-row {
+  flex: 1; min-width: 0; justify-content: flex-start; gap: 6px;
+  padding-left: 8px; height: auto; min-height: 30px;
+  white-space: normal; text-align: left;
+}
+.fs-panel button.fs-title { color: var(--text-muted); font-weight: 600; margin-top: 8px; }
+.fs-panel button.fs-icon { padding: 4px 8px; color: var(--text-faint); }
+.fs-panel button:hover { background: var(--background-modifier-hover); }
+.fs-panel .fs-empty { padding: 4px 8px; color: var(--text-muted); font-size: var(--font-ui-small); }
