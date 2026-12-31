@@ -61,7 +61,7 @@ class SectionsView extends ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
-    this.open = new Set(); // folders currently expanded
+    this.expanded = new Set(); // folders currently expanded
   }
   getViewType() { return VIEW; }
   getDisplayText() { return 'Folder Sections'; }
@@ -120,14 +120,14 @@ class SectionsView extends ItemView {
     const line = parent.createDiv('fs-head');
     const row = line.createEl('button', { cls: 'fs-row' });
     row.style.paddingLeft = `${8 + depth * 16}px`;
-    const icon = isDir ? (this.open.has(file.path) ? 'folder-open' : 'folder') : 'file';
+    const icon = isDir ? (this.expanded.has(file.path) ? 'folder-open' : 'folder') : 'file';
     setIcon(row.createSpan(), icon);
     const label = isDir || file.extension === 'md' ? (isDir ? file.name : file.basename) : file.name;
     row.createSpan({ text: label });
 
     row.onclick = () => {
       if (file instanceof TFile) { this.app.workspace.getLeaf(false).openFile(file); return; }
-      this.open.has(file.path) ? this.open.delete(file.path) : this.open.add(file.path);
+      this.expanded.has(file.path) ? this.expanded.delete(file.path) : this.expanded.add(file.path);
       this.render();
     };
 
@@ -137,7 +137,7 @@ class SectionsView extends ItemView {
         await this.plugin.saveAndRefresh();
       });
     }
-    if (isDir && this.open.has(file.path)) {
+    if (isDir && this.expanded.has(file.path)) {
       [...file.children].sort(byName).forEach(c => this.item(parent, c, depth + 1, section));
     }
   }
