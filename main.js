@@ -149,6 +149,7 @@ module.exports = class FolderSections extends Plugin {
     this.registerView(VIEW, leaf => new SectionsView(leaf, this));
     this.addRibbonIcon('folder-tree', 'Open Folder Sections', () => this.activate());
     this.addCommand({ id: 'open', name: 'Open panel', callback: () => this.activate() });
+    this.addCommand({ id: 'new-section', name: 'New section', callback: () => new SectionModal(this, null).open() });
 
     this.app.workspace.onLayoutReady(() => {
       this.registerEvent(this.app.vault.on('create', () => this.refresh()));
