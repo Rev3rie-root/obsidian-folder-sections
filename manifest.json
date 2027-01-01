@@ -1,7 +1,7 @@
 {
   "id": "folder-sections",
   "name": "Folder Sections",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "minAppVersion": "1.4.0",
   "description": "Group your main folders into sections in a sidebar panel.",
   "author": "Quincy",
