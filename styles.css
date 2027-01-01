@@ -13,3 +13,5 @@
 .fs-panel button.fs-icon { padding: 4px 8px; color: var(--text-faint); }
 .fs-panel button:hover { background: var(--background-modifier-hover); }
 .fs-panel .fs-empty { padding: 4px 8px; color: var(--text-muted); font-size: var(--font-ui-small); }
+
+.fs-panel button.fs-icon:disabled { opacity: 0.3; }
