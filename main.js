@@ -8,6 +8,26 @@ const byName = (a, b) => {
   return a.name.localeCompare(b.name, undefined, { numeric: true });
 };
 
+// The "Are you sure?" popup for deleting a section
+class ConfirmDeleteModal extends Modal {
+  constructor(app, name, onYes) {
+    super(app);
+    this.name = name;
+    this.onYes = onYes;
+  }
+  onOpen() {
+    this.titleEl.setText('Delete section?');
+    this.contentEl.createEl('p', { text: `Delete "${this.name}"? Your folders and notes will not be deleted.` });
+    new Setting(this.contentEl)
+      .addButton(b => b.setButtonText('Cancel').onClick(() => this.close()))
+      .addButton(b => b.setButtonText('Delete').setWarning().onClick(async () => {
+        this.close();
+        await this.onYes();
+      }));
+  }
+  onClose() { this.contentEl.empty(); }
+}
+
 class SectionModal extends Modal {
   constructor(plugin, section) {
     super(plugin.app);
@@ -35,9 +55,16 @@ class SectionModal extends Modal {
     const buttons = new Setting(contentEl);
     if (section) {
       buttons.addButton(b => b.setButtonText('Delete section').setWarning().onClick(async () => {
-        plugin.data.sections = plugin.data.sections.filter(s => s !== section);
-        await plugin.saveAndRefresh();
-        this.close();
+        const remove = async () => {
+          plugin.data.sections = plugin.data.sections.filter(s => s !== section);
+          await plugin.saveAndRefresh();
+          this.close();
+        };
+        // Follows Obsidian's "Confirm before deleting files" setting.
+        // getConfig is not an official plugin feature, so if it's missing we still ask.
+        const ask = this.app.vault.getConfig?.('promptDelete') !== false;
+        if (ask) new ConfirmDeleteModal(this.app, section.name, remove).open();
+        else await remove();
       }));
     }
     buttons.addButton(b => b.setButtonText('Save section').setCta().onClick(async () => {
