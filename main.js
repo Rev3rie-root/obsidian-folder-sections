@@ -87,6 +87,14 @@ class SectionsView extends ItemView {
         section.closed = !section.closed;
         await this.plugin.saveAndRefresh();
       };
+      // Up and down arrows. The top section can't go up, the bottom can't go down.
+      const index = this.plugin.data.sections.indexOf(section);
+      const up = this.iconButton(head, 'arrow-up', `Move ${section.name} up`,
+        () => this.plugin.moveSection(section, -1));
+      up.disabled = index === 0;
+      const down = this.iconButton(head, 'arrow-down', `Move ${section.name} down`,
+        () => this.plugin.moveSection(section, 1));
+      down.disabled = index === this.plugin.data.sections.length - 1;
       this.iconButton(head, 'pencil', `Edit ${section.name}`,
         () => new SectionModal(this.plugin, section).open());
 
@@ -113,6 +121,7 @@ class SectionsView extends ItemView {
     const b = parent.createEl('button', { cls: 'fs-icon', attr: { 'aria-label': label } });
     setIcon(b, icon);
     b.onclick = action;
+    return b;
   }
 
   item(parent, file, depth, section) {
@@ -177,6 +186,14 @@ module.exports = class FolderSections extends Plugin {
     this.app.workspace.getLeavesOfType(VIEW).forEach(l => {
       if (l.view instanceof SectionsView) l.view.render();
     });
+  }
+  async moveSection(section, step) {
+    const list = this.data.sections;
+    const from = list.indexOf(section);
+    const to = from + step; // -1 is up, 1 is down
+    if (from < 0 || to < 0 || to >= list.length) return;
+    [list[from], list[to]] = [list[to], list[from]]; // swap the two
+    await this.saveAndRefresh();
   }
   async saveAndRefresh() {
     await this.saveData(this.data);
